@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALO Email Template Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+        }
+        
+        .panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+        
+        .panel h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #f8fafc;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        select, input[type="text"], input[type="email"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .template-list {
+            list-style: none;
+        }
+        
+        .template-item {
+            padding: 0.875rem 1rem;
+            margin-bottom: 0.5rem;
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        
+        .template-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .template-item.active {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.15);
+        }
+        
+        .template-name {
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 0.25rem;
+        }
+        
+        .template-desc {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        
+        .preview-area {
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: 400px;
+            font-family: Georgia, serif;
+            line-height: 1.7;
+        }
+        
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .preview-meta {
+            font-family: -apple-system, sans-serif;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+        
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-secondary {
+            background: rgba(148, 163, 184, 0.2);
+            color: #e2e8f0;
+        }
+        
+        .email-subject {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            font-family: -apple-system, sans-serif;
+            padding: 0.75rem;
+            background: #f1f5f9;
+            border-radius: 6px;
+        }
+        
+        .email-body {
+            white-space: pre-wrap;
+        }
+        
+        .variable-highlight {
+            background: #fef3c7;
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="logo">VALO</h1>
+            <p class="subtitle">Email Template Generator</p>
+        </header>
+        
+        <div class="main-grid">
+            <div class="left-column">
+                <div class="panel" style="margin-bottom: 1.5rem;">
+                    <h2>Select Template</h2>
+                    <ul class="template-list" id="templateList"></ul>
+                </div>
+                
+                <div class="panel">
+                    <h2>Configuration</h2>
+                    
+                    <div class="form-group">
+                        <label>Tone</label>
+                        <select id="toneSelect">
+                            <option value="professional">Professional</option>
+                            <option value="friendly">Friendly</option>
+                            <option value="direct">Direct</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Recipient Name</label>
+                        <input type="text" id="recipientName" placeholder="e.g. Sarah">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Company</label>
+                        <input type="text" id="companyName" placeholder="e.g. TechCorp">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="senderName" placeholder="e.g. Chris">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Industry</label>
+                        <select id="industrySelect">
+                            <option value="technology">Technology</option>
+                            <option value="manufacturing">Manufacturing</option>
+                            <option value="professional services">Professional Services</option>
+                            <option value="retail">Retail</option>
+                            <option value="healthcare">Healthcare</option>
+                            <option value="finance">Finance</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Pain Point</label>
+                        <select id="painPointSelect">
+                            <option value="manual processes">Manual Processes</option>
+                            <option value="scaling challenges">Scaling Challenges</option>
+                            <option value="cost reduction">Cost Reduction</option>
+                            <option value="competitive pressure">Competitive Pressure</option>
+                            <option value="compliance">Compliance</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel" style="padding: 0; overflow: hidden;">
+                <div class="preview-area" id="previewArea">
+                    <div class="preview-header">
+                        <span class="preview-meta">Preview</span>
+                        <button class="btn btn-primary" onclick="copyEmail()">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+                                <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+                            </svg>
+                            Copy Email
+                        </button>
+                    </div>
+                    <div class="email-subject" id="emailSubject"></div>
+                    <div class="email-body" id="emailBody"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">✓ Copied to clipboard!</div>
+    
+    <script>
+        const templates = {
+            cold: {
+                name: 'Cold Outreach',
+                desc: 'First contact with a prospect',
+                subject: {
+                    professional: 'AI Integration for {{company}}',
+                    friendly: 'Quick question about {{company}}',
+                    direct: '15 minutes — AI readiness for {{company}}'
+                },
+                body: {
+                    professional: `Hi {{name}},
+
+I hope this email finds you well. I'm reaching out from VALO Studios, where we specialize in helping {{industry}} companies integrate AI solutions that drive measurable business outcomes.
+
+I noticed {{company}} is growing fast, and many similar companies in your space are facing challenges with {{pain_point}}. We've helped organizations like yours implement AI systems that reduce manual work by 60% and cut operational costs significantly.
+
+Would you be open to a brief 15-minute call to explore whether AI integration could benefit {{company}}? No pitch, just a conversation about your current setup and where AI might fit.
+
+Best regards,
+{{sender}}`,
+                    friendly: `Hi {{name}},
+
+I'm {{sender}} from VALO Studios — we help {{industry}} companies figure out how to actually use AI (not just talk about it).
+
+I've been following {{company}} and love what you're building. Quick question: are you dealing with {{pain_point}} right now? It's something we see a lot, and we've got some ideas that might help.
+
+Mind if I grab 15 minutes next week to share a couple of quick wins other {{industry}} companies have seen? No pressure, just thought it might be useful.
+
+Cheers,
+{{sender}}`,
+                    direct: `{{name}},
+
+{{company}} is scaling fast. {{pain_point}} is eating your margins.
+
+We've helped 12 {{industry}} companies implement AI that cut costs 40% and freed up their teams for higher-value work.
+
+15 minutes. I'll show you exactly what we did for [Similar Company] and whether it applies to {{company}}.
+
+{{sender}}
+VALO Studios`
+                }
+            },
+            followup: {
+                name: 'Follow-Up',
+                desc: 'After no response',
+                subject: {
+                    professional: 'Re: AI Integration for {{company}}',
+                    friendly: 'Did my last email get buried?',
+                    direct: '{{company}} + AI — still interested?'
+                },
+                body: {
+                    professional: `Hi {{name}},
+
+I wanted to follow up on my email from last week about AI integration opportunities at {{company}}.
+
+I understand you're busy, so I'll keep this brief: we've helped similar {{industry}} companies reduce {{pain_point}} by implementing targeted AI solutions. The ROI typically shows within 90 days.
+
+If now isn't the right time, I completely understand. Just reply "not now" and I'll check back in a few months.
+
+If you are interested, I'd love to share a 5-minute case study of what we achieved for a company very similar to {{company}}.
+
+Best,
+{{sender}}`,
+                    friendly: `Hey {{name}},
+
+Totally get it — my email probably got lost in the chaos of your inbox!
+
+Quick follow-up: I mentioned we helped a {{industry}} company solve their {{pain_point}} issues with a pretty straightforward AI setup. They saw results in under 3 months.
+
+If that's something {{company}} might benefit from, happy to share the story. If not, no worries at all — just ping me "later" and I'll circle back down the road.
+
+Have a great week!
+{{sender}}`,
+                    direct: `{{name}},
+
+Sent you an email last week about AI for {{company}}. No response.
+
+Worth a 15-minute conversation? We've solved {{pain_point}} for 12 {{industry}} companies this year.
+
+Yes → Pick a time: [calendar link]
+No → Reply "pass" and I'll close your file.
+
+{{sender}}`
+                }
+            },
+            discovery: {
+                name: 'Discovery Call',
+                desc: 'Schedule initial conversation',
+                subject: {
+                    professional: 'Discovery call: Exploring AI at {{company}}',
+                    friendly: '15 minutes to explore AI ideas for {{company}}?',
+                    direct: 'Book: AI discovery call for {{company}}'
+                },
+                body: {
+                    professional: `Hi {{name}},
+
+Thank you for your interest in exploring AI opportunities at {{company}}.
+
+I'd like to schedule a discovery call to understand your current operations and identify where AI could have the biggest impact. This is a no-pressure conversation — my goal is to understand your challenges with {{pain_point}} and share relevant examples from similar {{industry}} companies.
+
+The call typically takes 20-30 minutes. Please book a time that works for you:
+
+[Book a time here]
+
+Looking forward to speaking with you.
+
+Best regards,
+{{sender}}`,
+                    friendly: `Hi {{name}},
+
+Excited to chat about AI possibilities for {{company}}!
+
+The goal is simple: I want to understand what you're dealing with around {{pain_point}}, and share some ideas that have worked for other {{industry}} businesses. No hard sell — just a conversation.
+
+Grab a slot that works for you:
+
+[Book a time here]
+
+Talk soon!
+{{sender}}`,
+                    direct: `{{name}},
+
+Ready to explore AI for {{company}}.
+
+20 minutes. I'll ask about {{pain_point}}, share what worked for similar {{industry}} companies, and we'll both know if it makes sense to continue.
+
+Book here: [calendar link]
+
+{{sender}}`
+                }
+            },
+            proposal: {
+                name: 'Proposal Follow-Up',
+                desc: 'After sending proposal',
+                subject: {
+                    professional: 'Following up: VALO proposal for {{company}}',
+                    friendly: 'Thoughts on the proposal?',
+                    direct: '{{company}} proposal — decision timeline?'
+                },
+                body: {
+                    professional: `Hi {{name}},
+
+I wanted to follow up on the proposal I sent last week for {{company}}'s AI integration project.
+
+I know these decisions take time, especially when addressing {{pain_point}} across the organization. I'm happy to answer any questions or provide additional information to help with your evaluation.
+
+Would you like to schedule a brief call to walk through any aspects of the proposal? Or if there's anything specific you need from me, just let me know.
+
+Looking forward to your thoughts.
+
+Best regards,
+{{sender}}`,
+                    friendly: `Hi {{name}},
+
+Just checking in on the proposal I sent over — no rush, just wanted to see if you had any questions or thoughts!
+
+I know implementing AI to tackle {{pain_point}} is a big decision. Happy to jump on a quick call to clarify anything or adjust the approach if needed.
+
+Let me know what works for you.
+
+Cheers,
+{{sender}}`,
+                    direct: `{{name}},
+
+Proposal sent. What's your timeline for a decision?
+
+Happy to clarify anything or adjust scope. {{pain_point}} won't solve itself, and we can start seeing results within 30 days of kickoff.
+
+{{sender}}`
+                }
+            },
+            valueprop: {
+                name: 'Value Proposition',
+                desc: 'VALO services overview',
+                subject: {
+                    professional: 'How VALO helps {{industry}} companies with AI',
+                    friendly: 'What we do at VALO (in 60 seconds)',
+                    direct: 'VALO: AI integration that actually works'
+                },
+                body: {
+                    professional: `Hi {{name}},
+
+I wanted to share a quick overview of how VALO Studios helps {{industry}} companies like {{company}} successfully integrate AI.
+
+**What we do:**
+• AI Readiness Assessment — understand where you are and where AI fits
+• Custom Integration — build AI solutions tailored to your workflows
+• Team Training — ensure your people can leverage the new tools
+• Ongoing Optimization — continuously improve based on results
+
+**Results we typically see:**
+• 40-60% reduction in {{pain_point}}
+• 3-6 month payback period
+• Scalable systems that grow with your business
+
+**Our difference:**
+We focus on practical AI that solves real business problems — not buzzwords or vanity projects.
+
+Would you be open to a conversation about how this might apply to {{company}}?
+
+Best regards,
+{{sender}}
+
+VALO Studios — The AI Studio for Future-Driven Businesses`,
+                    friendly: `Hi {{name}},
+
+Thought it might be helpful to share exactly what we do at VALO — and why {{industry}} companies like {{company}} work with us.
+
+**The short version:**
+We help businesses actually use AI (not just talk about it). That means:
+
+→ Figuring out where AI actually makes sense for you
+→ Building stuff that works with your existing systems
+→ Training your team so they're not confused
+→ Making it better over time
+
+**What that looks like in practice:**
+One {{industry}} client came to us drowning in {{pain_point}}. Three months later? 50% less manual work, happier team, and they actually understand their AI tools.
+
+**Why us?**
+We're not an agency that learned AI last year. We're AI specialists who understand business. Different starting point, different results.
+
+Curious if we could help {{company}}? Happy to chat — no pressure either way.
+
+Cheers,
+{{sender}}
+
+VALO Studios — The AI Studio for Future-Driven Businesses`,
+                    direct: `{{name}},
+
+VALO Studios in 30 seconds:
+
+**Problem we solve:** {{pain_point}} eating your time and money.
+
+**Our approach:**
+1. Assess — find where AI actually helps
+2. Build — custom integration for your workflows
+3. Train — your team owns it
+4. Optimize — continuous improvement
+
+**Results:** 40-60% cost reduction, 3-6 month payback.
+
+**Why us:** We do AI integration, period. Not marketing. Not general consulting. AI that works.
+
+Interested? 15 minutes. I'll tell you if we can help {{company}} or not.
+
+{{sender}}
+
+VALO Studios — The AI Studio for Future-Driven Businesses`
+                }
+            }
+        };
+        
+        let currentTemplate = 'cold';
+        
+        function renderTemplateList() {
+            const list = document.getElementById('templateList');
+            list.innerHTML = Object.entries(templates).map(([key, template]) => `
+                <li class="template-item ${key === currentTemplate ? 'active' : ''}" onclick="selectTemplate('${key}')">
+                    <div class="template-name">${template.name}</div>
+                    <div class="template-desc">${template.desc}</div>
+                </li>
+            `).join('');
+        }
+        
+        function selectTemplate(key) {
+            currentTemplate = key;
+            renderTemplateList();
+            updatePreview();
+        }
+        
+        function getVariables() {
+            return {
+                name: document.getElementById('recipientName').value || '[Name]',
+                company: document.getElementById('companyName').value || '[Company]',
+                sender: document.getElementById('senderName').value || '[Your Name]',
+                industry: document.getElementById('industrySelect').value,
+                pain_point: document.getElementById('painPointSelect').value
+            };
+        }
+        
+        function substituteVariables(text, vars) {
+            return text
+                .replace(/\{\{name\}\}/g, vars.name)
+                .replace(/\{\{company\}\}/g, vars.company)
+                .replace(/\{\{sender\}\}/g, vars.sender)
+                .replace(/\{\{industry\}\}/g, vars.industry)
+                .replace(/\{\{pain_point\}\}/g, vars.pain_point);
+        }
+        
+        function updatePreview() {
+            const tone = document.getElementById('toneSelect').value;
+            const template = templates[currentTemplate];
+            const vars = getVariables();
+            
+            const subject = substituteVariables(template.subject[tone], vars);
+            const body = substituteVariables(template.body[tone], vars);
+            
+            document.getElementById('emailSubject').textContent = 'Subject: ' + subject;
+            document.getElementById('emailBody').textContent = body;
+        }
+        
+        function copyEmail() {
+            const subject = document.getElementById('emailSubject').textContent.replace('Subject: ', '');
+            const body = document.getElementById('emailBody').textContent;
+            const text = `Subject: ${subject}\n\n${body}`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            });
+        }
+        
+        // Event listeners
+        document.getElementById('toneSelect').addEventListener('change', updatePreview);
+        document.getElementById('recipientName').addEventListener('input', updatePreview);
+        document.getElementById('companyName').addEventListener('input', updatePreview);
+        document.getElementById('senderName').addEventListener('input', updatePreview);
+        document.getElementById('industrySelect').addEventListener('change', updatePreview);
+        document.getElementById('painPointSelect').addEventListener('change', updatePreview);
+        
+        // Initialize
+        renderTemplateList();
+        updatePreview();
+    </script>
+</body>
+</html>
